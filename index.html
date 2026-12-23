@@ -26,6 +26,42 @@
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
 
+    /* Login Overlay */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 20000;
+    }
+    .login-overlay.hidden { display: none; }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      border: 1px solid #e2e8f0;
+    }
+    .login-card h2 { margin: 0 0 6px 0; font-size: 1.25rem; color: var(--header); text-align: center; }
+    .login-sub { margin: 0 0 20px 0; font-size: 0.85rem; color: var(--muted); text-align: center; }
+    .login-btn {
+      width: 100%; padding: 11px; border: none; border-radius: 8px;
+      background: var(--primary); color: #fff; font-size: 0.96rem; font-weight: 700;
+      cursor: pointer; margin-top: 6px;
+    }
+    .login-btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .login-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .login-err {
+      min-height: 20px; margin-top: 10px; font-size: 0.85rem;
+      color: var(--danger); text-align: center; font-weight: 600;
+    }
+    .app-shell.locked { display: none; }
+
     /* Top Header */
     header {
       background: var(--header);
@@ -39,13 +75,13 @@
     }
     .header-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     header h1 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
+    .user-pill {
+      font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.14); color: #f8fafc; font-weight: 600;
+    }
     .sync-status {
-      font-size: 0.78rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-      background: rgba(255,255,255,0.14);
-      color: #e2e8f0;
+      font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
+      font-weight: 600; background: rgba(255,255,255,0.14); color: #e2e8f0;
     }
     .sync-status.local { background: rgba(148,163,184,0.25); color: #cbd5e1; }
     .sync-status.ok { background: rgba(16,185,129,0.25); color: #6ee7b7; }
@@ -66,15 +102,15 @@
     .btn-cloud-down:hover:not(:disabled) { background: #059669; }
     .btn-cloud-cfg { background: #334155; color: #f8fafc; border: 1px solid #475569; }
     .btn-cloud-cfg:hover:not(:disabled) { background: #475569; }
+    .btn-logout { background: #fee2e2; color: #b91c1c; }
+    .btn-logout:hover:not(:disabled) { background: #fecaca; }
 
     .container { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
 
     /* KPI Low Stock Warning Cards */
     .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px; margin-bottom: 20px;
     }
     .kpi-card {
       background: var(--card); padding: 16px 18px; border-radius: 10px;
@@ -89,37 +125,20 @@
       font-size: 0.72rem; padding: 2px 7px; border-radius: 999px;
       background: #fee2e2; color: #b91c1c; font-weight: 600;
     }
-    .kpi-badge.safe {
-      background: #ecfdf5; color: #047857;
-    }
-    .kpi-list {
-      flex-grow: 1; overflow-y: auto; max-height: 100px; font-size: 0.8rem;
-      color: #475569; line-height: 1.45;
-    }
+    .kpi-badge.safe { background: #ecfdf5; color: #047857; }
+    .kpi-list { flex-grow: 1; overflow-y: auto; max-height: 100px; font-size: 0.8rem; color: #475569; line-height: 1.45; }
     .kpi-list::-webkit-scrollbar { width: 4px; }
     .kpi-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
-    .kpi-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 3px 0; border-bottom: 1px dashed #f1f5f9;
-    }
+    .kpi-item { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; border-bottom: 1px dashed #f1f5f9; }
     .kpi-item:last-child { border-bottom: none; }
-    .kpi-item-name {
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px;
-    }
-    .kpi-item-qty {
-      font-weight: 700; padding: 1px 5px; border-radius: 4px; font-size: 0.78rem;
-    }
+    .kpi-item-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px; }
+    .kpi-item-qty { font-weight: 700; padding: 1px 5px; border-radius: 4px; font-size: 0.78rem; }
     .qty-0 { color: #dc2626; background: #fef2f2; }
     .qty-1 { color: #ea580c; background: #fff7ed; }
     .kpi-empty { font-size: 0.8rem; color: #94a3b8; font-style: italic; margin-top: 6px; }
 
     /* Vertical Stacked Sections */
-    .forms-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      margin-bottom: 20px;
-    }
+    .forms-stack { display: flex; flex-direction: column; gap: 20px; margin-bottom: 20px; }
     .card {
       background: var(--card); border-radius: 10px; padding: 20px;
       border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
@@ -128,21 +147,9 @@
     .forms-stack .card { margin-bottom: 0; }
     .card h2 { margin: 0 0 16px 0; font-size: 1.05rem; color: var(--header); }
 
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-    .form-row-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-    @media (max-width: 600px) {
-      .form-row, .form-row-3 { grid-template-columns: 1fr; }
-    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    @media (max-width: 600px) { .form-row, .form-row-3 { grid-template-columns: 1fr; } }
     .form-group { display: flex; flex-direction: column; margin-bottom: 12px; }
     .form-row .form-group, .form-row-3 .form-group { margin-bottom: 0; }
     label { font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
@@ -153,48 +160,24 @@
       font-size: 0.9rem; outline: none; background: #fff; width: 100%;
     }
     input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
-    input.auto-field {
-      background: #f8fafc;
-      color: #334155;
-      font-weight: 500;
-    }
-    td input.inline-input {
-      padding: 6px 8px;
-      font-size: 0.85rem;
-      min-width: 90px;
-    }
+    input.auto-field { background: #f8fafc; color: #334155; font-weight: 500; }
+    td input.inline-input { padding: 6px 8px; font-size: 0.85rem; min-width: 90px; }
 
-    /* Outbound Location Stock Breakdown Box */
     .loc-stock-panel {
-      display: none;
-      margin-top: 8px;
-      padding: 10px 12px;
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 8px;
-      font-size: 0.83rem;
-      color: #78350f;
+      display: none; margin-top: 8px; padding: 10px 12px;
+      background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px;
+      font-size: 0.83rem; color: #78350f;
     }
     .loc-stock-panel.active { display: block; }
     .loc-stock-title { font-weight: 700; margin-bottom: 6px; color: #92400e; }
     .loc-chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
     .loc-chip {
-      background: #ffffff;
-      border: 1px solid #f59e0b;
-      color: #92400e;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      background: #ffffff; border: 1px solid #f59e0b; color: #92400e;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
     }
     .loc-chip:hover { background: #fef3c7; }
-    .loc-chip.selected {
-      background: #d97706;
-      color: #ffffff;
-      border-color: #b45309;
-    }
+    .loc-chip.selected { background: #d97706; color: #ffffff; border-color: #b45309; }
 
     .btn-submit {
       width: 100%; padding: 11px; border: none; border-radius: 6px;
@@ -210,7 +193,6 @@
     .msg.ok { color: var(--success); }
     .msg.err { color: var(--danger); }
 
-    /* Table Toolbar & Tables */
     .table-header {
       display: flex; justify-content: space-between; align-items: center;
       flex-wrap: wrap; gap: 12px; margin-bottom: 14px;
@@ -222,15 +204,9 @@
     .filter-bar select { width: auto; }
 
     .btn-reset-sort {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #bfdbfe;
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
+      background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+      padding: 8px 12px; border-radius: 6px; font-size: 0.84rem;
+      font-weight: 600; cursor: pointer; white-space: nowrap;
     }
     .btn-reset-sort:hover { background: #dbeafe; }
 
@@ -240,51 +216,27 @@
       background: #f8fafc; color: #475569; font-weight: 600;
       padding: 11px 12px; border-bottom: 2px solid var(--border); white-space: nowrap;
     }
-    th.sortable {
-      cursor: pointer;
-      user-select: none;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-    th.sortable:hover {
-      background: #eef2ff;
-      color: #1d4ed8;
-    }
-    th.sortable.active {
-      color: #1d4ed8;
-      background: #eff6ff;
-    }
-    .sort-icon {
-      font-size: 0.75rem;
-      margin-left: 4px;
-      opacity: 0.85;
-    }
+    th.sortable { cursor: pointer; user-select: none; transition: background 0.15s ease, color 0.15s ease; }
+    th.sortable:hover { background: #eef2ff; color: #1d4ed8; }
+    th.sortable.active { color: #1d4ed8; background: #eff6ff; }
+    .sort-icon { font-size: 0.75rem; margin-left: 4px; opacity: 0.85; }
     td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     tr:hover td { background: #f8fafc; }
 
-    /* Drag & Drop Row Styles */
     tr.draggable-row { transition: background-color 0.15s ease; }
     tr.draggable-row.dragging { opacity: 0.5; background: #eff6ff; }
     tr.draggable-row.drag-over td { border-top: 2px solid var(--primary); }
 
     .drag-handle {
-      cursor: grab;
-      color: #94a3b8;
-      font-size: 1rem;
-      user-select: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2px 6px;
-      border-radius: 4px;
+      cursor: grab; color: #94a3b8; font-size: 1rem; user-select: none;
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 2px 6px; border-radius: 4px;
     }
     .drag-handle:hover { color: var(--header); background: #e2e8f0; }
     .drag-handle:active { cursor: grabbing; }
     .drag-handle.disabled { cursor: not-allowed; opacity: 0.4; }
 
-    .badge {
-      display: inline-block; padding: 3px 8px; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 600;
-    }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
     .badge-in { background: #dbeafe; color: #1d4ed8; }
     .badge-out { background: #fef3c7; color: #b45309; }
     .badge-cat { background: #e2e8f0; color: #334155; }
@@ -292,107 +244,38 @@
     .action-btns { display: flex; gap: 6px; flex-wrap: nowrap; align-items: center; }
     .btn-order {
       background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;
-      padding: 4px 7px; border-radius: 4px; cursor: pointer; font-size: 0.78rem; font-weight: 700;
-      line-height: 1;
+      padding: 4px 7px; border-radius: 4px; cursor: pointer; font-size: 0.78rem; font-weight: 700; line-height: 1;
     }
     .btn-order:hover:not(:disabled) { background: #e2e8f0; }
     .btn-order:disabled { opacity: 0.35; cursor: not-allowed; }
-
-    .btn-edit {
-      background: #dbeafe; color: #1d4ed8; border: none;
-      padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: 600;
-      white-space: nowrap;
-    }
+    .btn-edit { background: #dbeafe; color: #1d4ed8; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
     .btn-edit:hover { background: #bfdbfe; }
-
-    .btn-save {
-      background: var(--normal-bg); color: var(--normal-text); border: 1px solid #a7f3d0;
-      padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: 600;
-      white-space: nowrap;
-    }
+    .btn-save { background: var(--normal-bg); color: var(--normal-text); border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
     .btn-save:hover { background: #d1fae5; }
-
-    .btn-cancel {
-      background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;
-      padding: 4px 9px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: 600;
-      white-space: nowrap;
-    }
+    .btn-cancel { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; padding: 4px 9px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
     .btn-cancel:hover { background: #e2e8f0; }
-
-    .btn-del {
-      background: #fee2e2; color: var(--danger); border: none;
-      padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: 600;
-      white-space: nowrap;
-    }
+    .btn-del { background: #fee2e2; color: var(--danger); border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
     .btn-del:hover { background: #fecaca; }
 
-    /* Cloud URL Modal */
+    /* Modal */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.58);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 9999;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9999;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      width: 100%;
-      max-width: 540px;
-      background: #ffffff;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
-      overflow: hidden;
+      width: 100%; max-width: 540px; background: #ffffff; border-radius: 12px;
+      border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28); overflow: hidden;
     }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 18px;
-      background: var(--header);
-      color: #fff;
-    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: var(--header); color: #fff; }
     .modal-header h3 { margin: 0; font-size: 1rem; }
-    .modal-close {
-      background: transparent;
-      border: none;
-      color: #cbd5e1;
-      font-size: 1.3rem;
-      line-height: 1;
-      cursor: pointer;
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
+    .modal-close { background: transparent; border: none; color: #cbd5e1; font-size: 1.3rem; line-height: 1; cursor: pointer; padding: 2px 6px; border-radius: 4px; }
     .modal-close:hover { background: rgba(255,255,255,0.12); color: #fff; }
     .modal-body { padding: 18px; }
-    .modal-hint {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin: 6px 0 14px 0;
-      line-height: 1.5;
-    }
-    .modal-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding: 12px 18px;
-      background: #f8fafc;
-      border-top: 1px solid var(--border);
-    }
+    .modal-hint { font-size: 0.82rem; color: var(--muted); margin: 6px 0 14px 0; line-height: 1.5; }
+    .modal-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 18px; background: #f8fafc; border-top: 1px solid var(--border); }
     .modal-footer-right { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn-modal {
-      border: none;
-      border-radius: 6px;
-      padding: 8px 14px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .btn-modal { border: none; border-radius: 6px; padding: 8px 14px; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
     .btn-modal-secondary { background: #e2e8f0; color: #334155; }
     .btn-modal-secondary:hover { background: #cbd5e1; }
     .btn-modal-danger { background: #fee2e2; color: #b91c1c; }
@@ -403,237 +286,242 @@
 </head>
 <body>
 
-<header>
-  <div class="header-left">
-    <h1>📦 耗材出入庫與存放位置管理系統</h1>
-    <span id="syncStatusBadge" class="sync-status local">💻 單機模式</span>
-  </div>
-  <div class="header-actions">
-    <button class="btn-top btn-cloud-up" id="btnUploadCloud" onclick="uploadToCloud(false)">☁️ 上傳雲端</button>
-    <button class="btn-top btn-cloud-down" id="btnDownloadCloud" onclick="downloadFromCloud(false)">⬇️ 下載資料</button>
-    <button class="btn-top btn-cloud-cfg" onclick="configureCloudUrl()">⚙️ 雲端網址</button>
-    <button class="btn-top" onclick="exportJSON()">匯出備份 JSON</button>
-    <button class="btn-top" onclick="document.getElementById('importFile').click()">匯入 JSON</button>
-    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
-    <button class="btn-top" onclick="loadSampleData()">載入範例資料</button>
-  </div>
-</header>
+<!-- 登入畫面 -->
+<div id="loginOverlay" class="login-overlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <form class="login-card" onsubmit="handleLogin(event)">
+    <h2 id="loginTitle">🔐 耗材庫存系統登入</h2>
+    <p class="login-sub">請輸入後端 GAS 網址與您的帳號密碼</p>
+    <div class="form-group">
+      <label for="loginCloudUrl">後端 GAS 網址（Web App URL） <span class="req">*</span></label>
+      <input type="url" id="loginCloudUrl" required placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+    </div>
+    <div class="form-group">
+      <label for="loginUsername">帳號 <span class="req">*</span></label>
+      <input type="text" id="loginUsername" required autocomplete="username" placeholder="例如：holisi" />
+    </div>
+    <div class="form-group">
+      <label for="loginPassword">密碼 <span class="req">*</span></label>
+      <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="請輸入密碼" />
+    </div>
+    <button type="submit" id="btnLoginSubmit" class="login-btn">登入系統</button>
+    <div id="loginError" class="login-err" aria-live="polite"></div>
+  </form>
+</div>
 
-<div class="container">
-  <!-- 4個耗材庫存小於2的警示區塊 -->
-  <div class="kpi-grid">
-    <div class="kpi-card">
-      <div class="kpi-title">
-        <span>🥦 都市農場 (庫存&lt;2)</span>
-        <span class="kpi-badge" id="warnCount_farm">0 項</span>
-      </div>
-      <div class="kpi-list" id="warnList_farm">
-        <div class="kpi-empty">計算中...</div>
-      </div>
+<!-- 主系統 -->
+<div id="appShell" class="app-shell locked">
+  <header>
+    <div class="header-left">
+      <h1>📦 耗材出入庫與存放位置管理系統</h1>
+      <span id="currentUserBadge" class="user-pill">👤 未登入</span>
+      <span id="syncStatusBadge" class="sync-status local">💻 單機模式</span>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-title">
-        <span>🏷️ MW (庫存&lt;2)</span>
-        <span class="kpi-badge" id="warnCount_mw">0 項</span>
-      </div>
-      <div class="kpi-list" id="warnList_mw">
-        <div class="kpi-empty">計算中...</div>
-      </div>
+    <div class="header-actions">
+      <button class="btn-top btn-cloud-up" id="btnUploadCloud" onclick="uploadToCloud(false)">☁️ 上傳雲端</button>
+      <button class="btn-top btn-cloud-down" id="btnDownloadCloud" onclick="downloadFromCloud(false)">⬇️ 下載資料</button>
+      <button class="btn-top btn-cloud-cfg" id="btnCloudCfg" onclick="configureCloudUrl()">⚙️ 雲端網址</button>
+      <button class="btn-top admin-only-io" id="btnExportJson" onclick="exportJSON()">匯出備份 JSON</button>
+      <button class="btn-top admin-only-io" id="btnImportJson" onclick="triggerImportJSON()">匯入 JSON</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+      <button class="btn-top admin-only-io" id="btnSampleData" onclick="loadSampleData()">載入範例資料</button>
+      <button class="btn-top btn-logout" onclick="logout()">登出</button>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-title">
-        <span>🛍️ 空白袋 (庫存&lt;2)</span>
-        <span class="kpi-badge" id="warnCount_blank">0 項</span>
-      </div>
-      <div class="kpi-list" id="warnList_blank">
-        <div class="kpi-empty">計算中...</div>
-      </div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-title">
-        <span>💎 真空袋 (庫存&lt;2)</span>
-        <span class="kpi-badge" id="warnCount_vac">0 項</span>
-      </div>
-      <div class="kpi-list" id="warnList_vac">
-        <div class="kpi-empty">計算中...</div>
-      </div>
-    </div>
-  </div>
+  </header>
 
-  <!-- 上下並列操作區 -->
-  <div class="forms-stack">
-    <!-- 1. 建立商品資料庫 -->
+  <div class="container">
+    <!-- 4個耗材庫存小於2的警示區塊 -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-title"><span>🥦 都市農場 (庫存&lt;2)</span><span class="kpi-badge" id="warnCount_farm">0 項</span></div>
+        <div class="kpi-list" id="warnList_farm"><div class="kpi-empty">計算中...</div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title"><span>🏷️ MW (庫存&lt;2)</span><span class="kpi-badge" id="warnCount_mw">0 項</span></div>
+        <div class="kpi-list" id="warnList_mw"><div class="kpi-empty">計算中...</div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title"><span>🛍️ 空白袋 (庫存&lt;2)</span><span class="kpi-badge" id="warnCount_blank">0 項</span></div>
+        <div class="kpi-list" id="warnList_blank"><div class="kpi-empty">計算中...</div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title"><span>💎 真空袋 (庫存&lt;2)</span><span class="kpi-badge" id="warnCount_vac">0 項</span></div>
+        <div class="kpi-list" id="warnList_vac"><div class="kpi-empty">計算中...</div></div>
+      </div>
+    </div>
+
+    <!-- 上下並列操作區 -->
+    <div class="forms-stack">
+      <div class="card">
+        <h2>1. 建立商品資料庫</h2>
+        <form id="productForm" onsubmit="addProduct(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>1. 類別 <span class="req">*</span></label>
+              <input type="text" id="prodCategory" placeholder="例如：3D列印耗材、文具" required />
+            </div>
+            <div class="form-group">
+              <label>2. 名稱 <span class="req">*</span></label>
+              <input type="text" id="prodName" placeholder="例如：PLA 線材、A4 影印紙" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>3. 規格（可留空）</label>
+              <input type="text" id="prodSpec" placeholder="例如：7白 / 1.75mm、80磅（可留空）" />
+            </div>
+            <div class="form-group">
+              <label>4. 備註（可留空）</label>
+              <input type="text" id="prodNote" placeholder="例如：原廠耗材、單位：捲（可留空）" />
+            </div>
+          </div>
+          <button type="submit" class="btn-submit btn-blue">儲存至商品資料庫</button>
+          <div class="msg" id="productMsg"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>2. 登記入庫 / 出庫</h2>
+        <form id="txForm" onsubmit="recordTransaction(event)">
+          <div class="form-row-3">
+            <div class="form-group">
+              <label>1. 進/出庫 <span class="req">*</span></label>
+              <select id="txType" onchange="onTxTypeChange()">
+                <option value="IN">入庫</option>
+                <option value="OUT">出庫</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>2. 類別 <span class="req">*</span></label>
+              <select id="txCategorySelect" onchange="onCategoryChange()" required></select>
+            </div>
+            <div class="form-group">
+              <label>3. 名稱 <span class="req">*</span></label>
+              <select id="txNameSelect" onchange="onNameChange()" required></select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>4. 規格（自動帶出）</label>
+              <input type="text" id="txSpecAuto" class="auto-field" placeholder="自動帶出商品規格" readonly />
+            </div>
+            <div class="form-group">
+              <label>5. 備註（自動帶出）</label>
+              <input type="text" id="txNoteAuto" class="auto-field" placeholder="自動帶出商品備註" readonly />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label id="txLocationLabel">6. 存放位置 <span class="req">*</span></label>
+              <input type="text" id="txLocationInput" list="locationSuggestions" placeholder="例如：B33、儲藏室-架1" />
+              <datalist id="locationSuggestions"></datalist>
+              <select id="txLocationSelect" style="display:none" onchange="onOutLocationSelectChange()"></select>
+            </div>
+            <div class="form-group">
+              <label>7. 數量 <span class="req">*</span></label>
+              <input type="number" id="txQty" min="1" value="" placeholder="請輸入數量" required />
+            </div>
+          </div>
+
+          <div id="outLocationStockPanel" class="loc-stock-panel">
+            <div class="loc-stock-title" id="outLocationStockTitle">此商品各存放位置與剩餘庫存：</div>
+            <div class="loc-chip-list" id="outLocationStockChips"></div>
+          </div>
+
+          <div class="form-group" style="margin-top:12px">
+            <label>領用人 / 異動備註（自動帶入登入者 ID）</label>
+            <input type="text" id="txActionNote" placeholder="例如：holisi - 行政組領用" />
+          </div>
+
+          <button type="submit" id="btnSubmitTx" class="btn-submit btn-green">確認送出並自動結算</button>
+          <div class="msg" id="txMsg"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 已建立商品資料庫清單 -->
     <div class="card">
-      <h2>1. 建立商品資料庫</h2>
-      <form id="productForm" onsubmit="addProduct(event)">
-        <div class="form-row">
-          <div class="form-group">
-            <label>1. 類別 <span class="req">*</span></label>
-            <input type="text" id="prodCategory" placeholder="例如：3D列印耗材、文具" required />
-          </div>
-          <div class="form-group">
-            <label>2. 名稱 <span class="req">*</span></label>
-            <input type="text" id="prodName" placeholder="例如：PLA 線材、A4 影印紙" required />
-          </div>
+      <div class="table-header">
+        <h2>📋 商品資料庫一覽（可點擊表頭排序；自訂順序時可拖曳或使用上下箭頭）</h2>
+        <div class="filter-bar">
+          <button type="button" id="btnResetProdSort" class="btn-reset-sort" style="display:none" onclick="resetProductSort()">↺ 恢復自訂順序</button>
+          <input type="text" id="searchProd" placeholder="搜尋類別、名稱、規格..." oninput="renderAll()" />
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>3. 規格（可留空）</label>
-            <input type="text" id="prodSpec" placeholder="例如：7白 / 1.75mm、80磅（可留空）" />
-          </div>
-          <div class="form-group">
-            <label>4. 備註（可留空）</label>
-            <input type="text" id="prodNote" placeholder="例如：原廠耗材、單位：捲（可留空）" />
-          </div>
-        </div>
-        <button type="submit" class="btn-submit btn-blue">儲存至商品資料庫</button>
-        <div class="msg" id="productMsg"></div>
-      </form>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:44px">排序</th>
+              <th class="sortable" data-sort-prod="category" onclick="sortProducts('category')">類別 <span class="sort-icon" id="sort-prod-category"></span></th>
+              <th class="sortable" data-sort-prod="name" onclick="sortProducts('name')">名稱 <span class="sort-icon" id="sort-prod-name"></span></th>
+              <th class="sortable" data-sort-prod="spec" onclick="sortProducts('spec')">規格 <span class="sort-icon" id="sort-prod-spec"></span></th>
+              <th class="sortable" data-sort-prod="note" onclick="sortProducts('note')">備註 <span class="sort-icon" id="sort-prod-note"></span></th>
+              <th class="sortable" data-sort-prod="totalStock" onclick="sortProducts('totalStock')">總庫存量 <span class="sort-icon" id="sort-prod-totalStock"></span></th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="productTableBody"></tbody>
+        </table>
+      </div>
     </div>
 
-    <!-- 2. 登記入庫 / 出庫 -->
+    <!-- 3. 即時庫存總表 -->
     <div class="card">
-      <h2>2. 登記入庫 / 出庫</h2>
-      <form id="txForm" onsubmit="recordTransaction(event)">
-        <div class="form-row-3">
-          <div class="form-group">
-            <label>1. 進/出庫 <span class="req">*</span></label>
-            <select id="txType" onchange="onTxTypeChange()">
-              <option value="IN">入庫</option>
-              <option value="OUT">出庫</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>2. 類別 <span class="req">*</span></label>
-            <select id="txCategorySelect" onchange="onCategoryChange()" required></select>
-          </div>
-          <div class="form-group">
-            <label>3. 名稱 <span class="req">*</span></label>
-            <select id="txNameSelect" onchange="onNameChange()" required></select>
-          </div>
+      <div class="table-header">
+        <h2>3. 即時庫存總表（點擊表頭可排序，自動結算數量與存放位置）</h2>
+        <div class="filter-bar">
+          <button type="button" id="btnResetStockSort" class="btn-reset-sort" style="display:none" onclick="resetStockSort()">↺ 預設位置排序</button>
+          <input type="text" id="searchStock" placeholder="搜尋類別、名稱、規格或位置..." oninput="renderAll()" />
+          <select id="filterStockStatus" onchange="renderAll()">
+            <option value="ALL">全部庫存項目</option>
+            <option value="ZERO">僅顯示零庫存項目</option>
+          </select>
         </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label>4. 規格（自動帶出）</label>
-            <input type="text" id="txSpecAuto" class="auto-field" placeholder="自動帶出商品規格" readonly />
-          </div>
-          <div class="form-group">
-            <label>5. 備註（自動帶出）</label>
-            <input type="text" id="txNoteAuto" class="auto-field" placeholder="自動帶出商品備註" readonly />
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label id="txLocationLabel">6. 存放位置 <span class="req">*</span></label>
-            <input type="text" id="txLocationInput" list="locationSuggestions" placeholder="例如：B33、儲藏室-架1" />
-            <datalist id="locationSuggestions"></datalist>
-            <select id="txLocationSelect" style="display:none" onchange="onOutLocationSelectChange()"></select>
-          </div>
-          <div class="form-group">
-            <label>7. 數量 <span class="req">*</span></label>
-            <input type="number" id="txQty" min="1" value="" placeholder="請輸入數量" required />
-          </div>
-        </div>
-
-        <div id="outLocationStockPanel" class="loc-stock-panel">
-          <div class="loc-stock-title" id="outLocationStockTitle">此商品各存放位置與剩餘庫存：</div>
-          <div class="loc-chip-list" id="outLocationStockChips"></div>
-        </div>
-
-        <div class="form-group" style="margin-top:12px">
-          <label>領用人 / 異動備註</label>
-          <input type="text" id="txActionNote" placeholder="例如：行政組領用、廠商進貨" />
-        </div>
-
-        <button type="submit" id="btnSubmitTx" class="btn-submit btn-green">確認送出並自動結算</button>
-        <div class="msg" id="txMsg"></div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 已建立商品資料庫清單 -->
-  <div class="card">
-    <div class="table-header">
-      <h2>📋 商品資料庫一覽（可點擊表頭排序；自訂順序時可拖曳或使用上下箭頭）</h2>
-      <div class="filter-bar">
-        <button type="button" id="btnResetProdSort" class="btn-reset-sort" style="display:none" onclick="resetProductSort()">↺ 恢復自訂順序</button>
-        <input type="text" id="searchProd" placeholder="搜尋類別、名稱、規格..." oninput="renderAll()" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-sort-stock="category" onclick="sortInventory('category')">類別 <span class="sort-icon" id="sort-stock-category"></span></th>
+              <th class="sortable" data-sort-stock="name" onclick="sortInventory('name')">名稱 <span class="sort-icon" id="sort-stock-name"></span></th>
+              <th class="sortable" data-sort-stock="spec" onclick="sortInventory('spec')">規格 <span class="sort-icon" id="sort-stock-spec"></span></th>
+              <th class="sortable" data-sort-stock="location" onclick="sortInventory('location')">存放位置 <span class="sort-icon" id="sort-stock-location"></span></th>
+              <th class="sortable" data-sort-stock="totalIn" onclick="sortInventory('totalIn')">總入庫 <span class="sort-icon" id="sort-stock-totalIn"></span></th>
+              <th class="sortable" data-sort-stock="totalOut" onclick="sortInventory('totalOut')">總出庫 <span class="sort-icon" id="sort-stock-totalOut"></span></th>
+              <th class="sortable" data-sort-stock="remaining" onclick="sortInventory('remaining')">剩餘庫存 <span class="sort-icon" id="sort-stock-remaining"></span></th>
+              <th class="sortable" data-sort-stock="note" onclick="sortInventory('note')">商品備註 <span class="sort-icon" id="sort-stock-note"></span></th>
+            </tr>
+          </thead>
+          <tbody id="stockTableBody"></tbody>
+        </table>
       </div>
     </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="width:44px">排序</th>
-            <th class="sortable" data-sort-prod="category" onclick="sortProducts('category')">類別 <span class="sort-icon" id="sort-prod-category"></span></th>
-            <th class="sortable" data-sort-prod="name" onclick="sortProducts('name')">名稱 <span class="sort-icon" id="sort-prod-name"></span></th>
-            <th class="sortable" data-sort-prod="spec" onclick="sortProducts('spec')">規格 <span class="sort-icon" id="sort-prod-spec"></span></th>
-            <th class="sortable" data-sort-prod="note" onclick="sortProducts('note')">備註 <span class="sort-icon" id="sort-prod-note"></span></th>
-            <th class="sortable" data-sort-prod="totalStock" onclick="sortProducts('totalStock')">總庫存量 <span class="sort-icon" id="sort-prod-totalStock"></span></th>
-            <th>操作</th>
-          </tr>
-        </thead>
-        <tbody id="productTableBody"></tbody>
-      </table>
-    </div>
-  </div>
 
-  <!-- 3. 即時庫存總表 -->
-  <div class="card">
-    <div class="table-header">
-      <h2>3. 即時庫存總表（點擊表頭可排序，自動結算數量與存放位置）</h2>
-      <div class="filter-bar">
-        <button type="button" id="btnResetStockSort" class="btn-reset-sort" style="display:none" onclick="resetStockSort()">↺ 預設位置排序</button>
-        <input type="text" id="searchStock" placeholder="搜尋類別、名稱、規格或位置..." oninput="renderAll()" />
-        <select id="filterStockStatus" onchange="renderAll()">
-          <option value="ALL">全部庫存項目</option>
-          <option value="ZERO">僅顯示零庫存項目</option>
-        </select>
+    <!-- 4. 出入庫異動明細紀錄 -->
+    <div class="card">
+      <div class="table-header">
+        <h2>4. 出入庫異動明細紀錄（同品項僅顯示最新一筆）<span id="txHiddenCountNote" class="table-subnote"></span></h2>
       </div>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th class="sortable" data-sort-stock="category" onclick="sortInventory('category')">類別 <span class="sort-icon" id="sort-stock-category"></span></th>
-            <th class="sortable" data-sort-stock="name" onclick="sortInventory('name')">名稱 <span class="sort-icon" id="sort-stock-name"></span></th>
-            <th class="sortable" data-sort-stock="spec" onclick="sortInventory('spec')">規格 <span class="sort-icon" id="sort-stock-spec"></span></th>
-            <th class="sortable" data-sort-stock="location" onclick="sortInventory('location')">存放位置 <span class="sort-icon" id="sort-stock-location"></span></th>
-            <th class="sortable" data-sort-stock="totalIn" onclick="sortInventory('totalIn')">總入庫 <span class="sort-icon" id="sort-stock-totalIn"></span></th>
-            <th class="sortable" data-sort-stock="totalOut" onclick="sortInventory('totalOut')">總出庫 <span class="sort-icon" id="sort-stock-totalOut"></span></th>
-            <th class="sortable" data-sort-stock="remaining" onclick="sortInventory('remaining')">剩餘庫存 <span class="sort-icon" id="sort-stock-remaining"></span></th>
-            <th class="sortable" data-sort-stock="note" onclick="sortInventory('note')">商品備註 <span class="sort-icon" id="sort-stock-note"></span></th>
-          </tr>
-        </thead>
-        <tbody id="stockTableBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- 4. 出入庫異動明細紀錄 -->
-  <div class="card">
-    <div class="table-header">
-      <h2>4. 出入庫異動明細紀錄（同品項僅顯示最新一筆）<span id="txHiddenCountNote" class="table-subnote"></span></h2>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>時間</th>
-            <th>類型</th>
-            <th>類別</th>
-            <th>名稱</th>
-            <th>規格</th>
-            <th>存放位置</th>
-            <th>數量</th>
-            <th>領用人 / 備註</th>
-            <th>操作</th>
-          </tr>
-        </thead>
-        <tbody id="txTableBody"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>時間</th>
+              <th>類型</th>
+              <th>類別</th>
+              <th>名稱</th>
+              <th>規格</th>
+              <th>存放位置</th>
+              <th>數量</th>
+              <th>領用人 / 備註</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="txTableBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
@@ -649,12 +537,7 @@
       <div class="modal-body">
         <div class="form-group" style="margin-bottom:0">
           <label for="cloudUrlInput">網頁應用程式網址（Web App URL）</label>
-          <input
-            type="url"
-            id="cloudUrlInput"
-            placeholder="https://script.google.com/macros/s/.../exec"
-            autocomplete="off"
-          />
+          <input type="url" id="cloudUrlInput" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
         </div>
         <p class="modal-hint">
           貼上部署後的 GAS 網址即可啟用「上傳雲端」與「下載資料」。若要改回純單機離線模式，可按左側「清除並改為單機」或留空後儲存。
@@ -674,21 +557,146 @@
 <script>
   const STORAGE_KEY = 'inventory_system_v2';
   const CLOUD_URL_KEY = 'inventory_cloud_gas_url_v1';
+  const AUTH_SESSION_KEY = 'inventory_auth_session_v1';
 
-  let state = {
-    products: [],
-    transactions: []
-  };
-
+  let state = { products: [], transactions: [] };
   let cloudUrl = '';
   let editingProductId = null;
   let draggedProdId = null;
   let isSyncing = false;
   let isSubmittingTx = false;
+  let hasBootedOnce = false;
 
-  // 排序狀態（商品資料庫預設 null 代表自訂拖曳順序；即時庫存預設按存放位置升冪）
   let prodSortState = { key: null, dir: 'asc' };
   let stockSortState = { key: 'location', dir: 'asc' };
+
+  function getAuthSession() {
+    try {
+      const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && parsed.username ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function isAdmin() {
+    const session = getAuthSession();
+    const role = String(session?.role || '').trim().toLowerCase();
+    return role === '管理員' || role === '管理者' || role === 'admin';
+  }
+
+  function applyRolePermissionsUI() {
+    const admin = isAdmin();
+    document.querySelectorAll('.admin-only-io').forEach(btn => {
+      btn.style.display = admin ? 'inline-block' : 'none';
+    });
+  }
+
+  function applyUserNoteDefault(force = false) {
+    const session = getAuthSession();
+    const noteInput = document.getElementById('txActionNote');
+    if (!noteInput || !session?.username) return;
+    const current = noteInput.value.trim();
+    if (force || !current) {
+      noteInput.value = session.username;
+    }
+  }
+
+  function applyAuthUI() {
+    const session = getAuthSession();
+    const overlay = document.getElementById('loginOverlay');
+    const shell = document.getElementById('appShell');
+    const badge = document.getElementById('currentUserBadge');
+    const urlInput = document.getElementById('loginCloudUrl');
+
+    if (urlInput && !urlInput.value && cloudUrl) {
+      urlInput.value = cloudUrl;
+    }
+
+    if (session && session.username) {
+      overlay.classList.add('hidden');
+      shell.classList.remove('locked');
+      if (badge) badge.textContent = `👤 ${session.username}（${session.role || '使用者'}）`;
+      applyRolePermissionsUI();
+      return true;
+    }
+
+    overlay.classList.remove('hidden');
+    shell.classList.add('locked');
+    if (badge) badge.textContent = '👤 未登入';
+    applyRolePermissionsUI();
+    return false;
+  }
+
+  async function postToGas(targetUrl, payload) {
+    const res = await fetch(targetUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    return res.json();
+  }
+
+  async function handleLogin(event) {
+    event.preventDefault();
+    const targetUrl = document.getElementById('loginCloudUrl').value.trim();
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const errEl = document.getElementById('loginError');
+    const btn = document.getElementById('btnLoginSubmit');
+
+    if (!targetUrl) {
+      errEl.textContent = '請輸入後端 GAS 網址。';
+      return;
+    }
+
+    errEl.textContent = '';
+    btn.disabled = true;
+    btn.textContent = '驗證中...';
+
+    try {
+      const data = await postToGas(targetUrl, { action: 'login', username, password });
+      if (data.status !== 'success') {
+        errEl.textContent = data.message || '帳號或密碼錯誤，或帳號已停用。';
+        return;
+      }
+
+      cloudUrl = targetUrl;
+      try {
+        localStorage.setItem(CLOUD_URL_KEY, cloudUrl);
+        sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
+          token: data.token || '',
+          username: data.username || username,
+          role: data.role || '使用者'
+        }));
+      } catch (e) {
+        console.error('儲存登入狀態失敗', e);
+      }
+
+      document.getElementById('loginPassword').value = '';
+      hasBootedOnce = false;
+      applyAuthUI();
+      await init();
+    } catch (err) {
+      errEl.textContent = '無法連線至後端驗證服務：' + err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '登入系統';
+    }
+  }
+
+  async function logout() {
+    const session = getAuthSession();
+    if (cloudUrl && session?.token) {
+      try { await postToGas(cloudUrl, { action: 'logout', token: session.token }); } catch (e) {}
+    }
+    try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+    hasBootedOnce = false;
+    closeCloudUrlModal();
+    applyAuthUI();
+    document.getElementById('loginUsername').focus();
+  }
 
   function compareValues(valA, valB, dir = 'asc') {
     let result = 0;
@@ -718,12 +726,8 @@
 
   function sortProducts(key) {
     if (prodSortState.key === key) {
-      if (prodSortState.dir === 'asc') {
-        prodSortState.dir = 'desc';
-      } else {
-        prodSortState.key = null;
-        prodSortState.dir = 'asc';
-      }
+      if (prodSortState.dir === 'asc') prodSortState.dir = 'desc';
+      else { prodSortState.key = null; prodSortState.dir = 'asc'; }
     } else {
       prodSortState.key = key;
       prodSortState.dir = 'asc';
@@ -731,27 +735,18 @@
     renderAll();
   }
 
-  function resetProductSort() {
-    prodSortState = { key: null, dir: 'asc' };
-    renderAll();
-  }
-
+  function resetProductSort() { prodSortState = { key: null, dir: 'asc' }; renderAll(); }
   function sortInventory(key) {
-    if (stockSortState.key === key) {
-      stockSortState.dir = stockSortState.dir === 'asc' ? 'desc' : 'asc';
-    } else {
-      stockSortState.key = key;
-      stockSortState.dir = 'asc';
-    }
+    if (stockSortState.key === key) stockSortState.dir = stockSortState.dir === 'asc' ? 'desc' : 'asc';
+    else { stockSortState.key = key; stockSortState.dir = 'asc'; }
     renderAll();
   }
-
-  function resetStockSort() {
-    stockSortState = { key: 'location', dir: 'asc' };
-    renderAll();
-  }
+  function resetStockSort() { stockSortState = { key: 'location', dir: 'asc' }; renderAll(); }
 
   async function init() {
+    try { cloudUrl = localStorage.getItem(CLOUD_URL_KEY) || ''; } catch (e) { cloudUrl = ''; }
+    if (!applyAuthUI()) return;
+
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -764,16 +759,12 @@
       console.error('讀取單機資料失敗', e);
     }
 
-    try {
-      cloudUrl = localStorage.getItem(CLOUD_URL_KEY) || '';
-    } catch (e) {
-      cloudUrl = '';
-    }
-
     updateSyncBadge(cloudUrl ? 'ready' : 'local');
     renderAll('', '', true);
+    applyUserNoteDefault(true);
 
-    if (cloudUrl) {
+    if (cloudUrl && !hasBootedOnce) {
+      hasBootedOnce = true;
       await downloadFromCloud(true);
     }
   }
@@ -788,10 +779,7 @@
   function getLatestTransactionsPerItem(transactions) {
     const sorted = (transactions || [])
       .map((tx, idx) => ({ tx, idx, ts: parseTxTimestamp(tx.time) }))
-      .sort((a, b) => {
-        if (b.ts !== a.ts) return b.ts - a.ts;
-        return a.idx - b.idx;
-      });
+      .sort((a, b) => (b.ts !== a.ts ? b.ts - a.ts : a.idx - b.idx));
 
     const seenKeys = new Set();
     const latestList = [];
@@ -809,10 +797,7 @@
           ].join('__')
         : `${tx.productId || ''}__${(tx.location || '').trim()}__${(tx.type || '').trim()}`;
 
-      if (seenKeys.has(itemKey)) {
-        hiddenCount += 1;
-        return;
-      }
+      if (seenKeys.has(itemKey)) { hiddenCount += 1; return; }
       seenKeys.add(itemKey);
       latestList.push(tx);
     });
@@ -855,7 +840,6 @@
     }
   }
 
-  /* 頁內 HTML Modal 取代 prompt() */
   function configureCloudUrl() {
     const modal = document.getElementById('cloudUrlModal');
     const input = document.getElementById('cloudUrlInput');
@@ -871,19 +855,12 @@
   }
 
   function handleCloudModalBackdropClick(event) {
-    if (event.target && event.target.id === 'cloudUrlModal') {
-      closeCloudUrlModal();
-    }
+    if (event.target && event.target.id === 'cloudUrlModal') closeCloudUrlModal();
   }
 
   function persistCloudUrl(nextUrl) {
     cloudUrl = (nextUrl || '').trim();
-    try {
-      localStorage.setItem(CLOUD_URL_KEY, cloudUrl);
-    } catch (e) {
-      console.error('儲存雲端網址失敗', e);
-    }
-
+    try { localStorage.setItem(CLOUD_URL_KEY, cloudUrl); } catch (e) { console.error('儲存雲端網址失敗', e); }
     if (cloudUrl) {
       updateSyncBadge('ready', '☁️ 已設定雲端網址');
       showMsg('productMsg', '雲端網址已儲存！現在可使用「上傳雲端」或「下載資料」。');
@@ -895,57 +872,46 @@
 
   function saveCloudUrlFromModal(event) {
     event.preventDefault();
-    const input = document.getElementById('cloudUrlInput');
-    persistCloudUrl(input ? input.value : '');
+    persistCloudUrl(document.getElementById('cloudUrlInput').value);
     closeCloudUrlModal();
   }
 
   function clearCloudUrlFromModal() {
-    const input = document.getElementById('cloudUrlInput');
-    if (input) input.value = '';
+    document.getElementById('cloudUrlInput').value = '';
     persistCloudUrl('');
     closeCloudUrlModal();
   }
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      closeCloudUrlModal();
-    }
+    if (event.key === 'Escape') closeCloudUrlModal();
   });
 
   async function uploadToCloud(silent = false) {
-    if (!cloudUrl) {
-      if (!silent) configureCloudUrl();
-      return false;
-    }
+    const session = getAuthSession();
+    if (!session) { logout(); return false; }
+    if (!cloudUrl) { if (!silent) configureCloudUrl(); return false; }
     if (isSyncing) return false;
 
     isSyncing = true;
     updateSyncBadge('busy', '⏳ 正在上傳至雲端...');
-
     try {
-      const res = await fetch(cloudUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'upload',
-          updatedAt: new Date().toISOString(),
-          products: state.products,
-          transactions: state.transactions
-        })
+      const result = await postToGas(cloudUrl, {
+        action: 'upload',
+        token: session.token || '',
+        username: session.username,
+        updatedAt: new Date().toISOString(),
+        products: state.products,
+        transactions: state.transactions
       });
-
-      const result = await res.json();
+      if (result.status === 'unauthorized') { logout(); return false; }
       if (result.status === 'success') {
         const nowTime = new Date().toLocaleTimeString('zh-TW', { hour12: false });
         updateSyncBadge('ok', `☁️ 已上傳（${nowTime}）`);
         if (!silent) alert(`上傳雲端成功！已同步 ${state.products.length} 項商品與 ${state.transactions.length} 筆異動紀錄。`);
         return true;
-      } else {
-        throw new Error(result.message || '雲端回傳非成功狀態');
       }
+      throw new Error(result.message || '雲端回傳非成功狀態');
     } catch (err) {
-      console.error('上傳雲端失敗:', err);
       updateSyncBadge('err', '⚠️ 上傳失敗（資料保留於單機）');
       if (!silent) alert('上傳雲端失敗：' + err.message + '\n您的資料仍安全保存在單機瀏覽器中。');
       return false;
@@ -955,50 +921,39 @@
   }
 
   async function downloadFromCloud(silent = false) {
-    if (!cloudUrl) {
-      if (!silent) configureCloudUrl();
-      return false;
-    }
+    const session = getAuthSession();
+    if (!session) { logout(); return false; }
+    if (!cloudUrl) { if (!silent) configureCloudUrl(); return false; }
     if (isSyncing) return false;
 
     if (!silent && (state.products.length > 0 || state.transactions.length > 0)) {
-      const ok = confirm('從雲端下載資料將會覆蓋目前單機上的商品與異動紀錄，確定要下載嗎？');
-      if (!ok) return false;
+      if (!confirm('從雲端下載資料將會覆蓋目前單機上的商品與異動紀錄，確定要下載嗎？')) return false;
     }
 
     isSyncing = true;
     updateSyncBadge('busy', '⏳ 正在從雲端下載...');
-
     try {
-      const sep = cloudUrl.includes('?') ? '&' : '?';
-      const res = await fetch(`${cloudUrl}${sep}t=${Date.now()}`);
-      const data = await res.json();
-
+      const data = await postToGas(cloudUrl, {
+        action: 'download',
+        token: session.token || '',
+        username: session.username
+      });
+      if (data.status === 'unauthorized') { logout(); return false; }
       if (data.status === 'success' && Array.isArray(data.products) && Array.isArray(data.transactions)) {
         state = {
           products: data.products,
-          transactions: data.transactions.map(t => ({
-            ...t,
-            qty: Number(t.qty) || 0
-          }))
+          transactions: data.transactions.map(t => ({ ...t, qty: Number(t.qty) || 0 }))
         };
         editingProductId = null;
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-          console.error('寫入單機快取失敗', e);
-        }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         renderAll();
-
         const nowTime = new Date().toLocaleTimeString('zh-TW', { hour12: false });
         updateSyncBadge('ok', `☁️ 已下載同步（${nowTime}）`);
         if (!silent) alert(`下載雲端資料成功！共載入 ${state.products.length} 項商品與 ${state.transactions.length} 筆異動紀錄。`);
         return true;
-      } else {
-        throw new Error(data.message || '雲端資料格式不正確');
       }
+      throw new Error(data.message || '雲端資料格式不正確');
     } catch (err) {
-      console.error('下載雲端資料失敗:', err);
       updateSyncBadge('err', '⚠️ 雲端連線失敗（使用單機資料）');
       if (!silent) alert('下載雲端資料失敗：' + err.message + '\n目前繼續使用單機資料。');
       return false;
@@ -1008,14 +963,8 @@
   }
 
   function saveState(autoSync = true) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      console.error('儲存單機資料失敗', e);
-    }
-    if (autoSync && cloudUrl) {
-      uploadToCloud(true);
-    }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    if (autoSync && cloudUrl) uploadToCloud(true);
   }
 
   function showMsg(elId, text, isError = false) {
@@ -1033,85 +982,34 @@
     const spec = document.getElementById('prodSpec').value.trim();
     const note = document.getElementById('prodNote').value.trim();
 
-    if (!category || !name) {
-      showMsg('productMsg', '請至少填寫類別與名稱。', true);
+    if (!category || !name) { showMsg('productMsg', '請至少填寫類別與名稱。', true); return; }
+    if (state.products.some(p => p.category === category && p.name === name && p.spec === spec && p.note === note)) {
+      showMsg('productMsg', `完全相同的商品「${spec ? `${name}（${spec}）` : name}」已存在於資料庫中！`, true);
       return;
     }
 
-    const exists = state.products.some(
-      p => p.category === category && p.name === name && p.spec === spec && p.note === note
-    );
-    if (exists) {
-      const label = spec ? `${name}（${spec}）` : name;
-      showMsg('productMsg', `完全相同的商品「${label}」已存在於資料庫中！`, true);
-      return;
-    }
-
-    const newProd = {
-      id: 'P' + Date.now(),
-      category,
-      name,
-      spec,
-      note
-    };
-
-    state.products.push(newProd);
+    state.products.push({ id: 'P' + Date.now(), category, name, spec, note });
     saveState(true);
     document.getElementById('productForm').reset();
-    const label = spec ? `${category} - ${name}（${spec}）` : `${category} - ${name}`;
-    showMsg('productMsg', `已建立商品「${label}」。`);
+    showMsg('productMsg', `已建立商品「${category} - ${name}${spec ? `（${spec}）` : ''}」。`);
     renderAll();
   }
 
-  function startEditProduct(prodId) {
-    editingProductId = prodId;
-    renderAll();
-  }
-
-  function cancelEditProduct() {
-    editingProductId = null;
-    renderAll();
-  }
+  function startEditProduct(prodId) { editingProductId = prodId; renderAll(); }
+  function cancelEditProduct() { editingProductId = null; renderAll(); }
 
   function saveEditProduct(prodId) {
-    const catEl = document.getElementById(`editCat_${prodId}`);
-    const nameEl = document.getElementById(`editName_${prodId}`);
-    const specEl = document.getElementById(`editSpec_${prodId}`);
-    const noteEl = document.getElementById(`editNote_${prodId}`);
-
-    if (!catEl || !nameEl || !specEl || !noteEl) return;
-
-    const category = catEl.value.trim();
-    const name = nameEl.value.trim();
-    const spec = specEl.value.trim();
-    const note = noteEl.value.trim();
-
-    if (!category || !name) {
-      alert('類別與名稱不可為空！');
-      return;
-    }
-
-    const duplicate = state.products.some(
-      p => p.id !== prodId &&
-           p.category === category &&
-           p.name === name &&
-           p.spec === spec &&
-           p.note === note
-    );
-    if (duplicate) {
+    const category = document.getElementById(`editCat_${prodId}`).value.trim();
+    const name = document.getElementById(`editName_${prodId}`).value.trim();
+    const spec = document.getElementById(`editSpec_${prodId}`).value.trim();
+    const note = document.getElementById(`editNote_${prodId}`).value.trim();
+    if (!category || !name) { alert('類別與名稱不可為空！'); return; }
+    if (state.products.some(p => p.id !== prodId && p.category === category && p.name === name && p.spec === spec && p.note === note)) {
       alert('資料庫中已有完全相同的商品資料！');
       return;
     }
-
     const target = state.products.find(p => p.id === prodId);
-    if (target) {
-      target.category = category;
-      target.name = name;
-      target.spec = spec;
-      target.note = note;
-      saveState(true);
-    }
-
+    if (target) { Object.assign(target, { category, name, spec, note }); saveState(true); }
     editingProductId = null;
     renderAll(category, prodId);
   }
@@ -1119,10 +1017,8 @@
   function moveProduct(prodId, direction) {
     if (prodSortState.key) return;
     const idx = state.products.findIndex(p => p.id === prodId);
-    if (idx === -1) return;
     const targetIdx = idx + direction;
-    if (targetIdx < 0 || targetIdx >= state.products.length) return;
-
+    if (idx === -1 || targetIdx < 0 || targetIdx >= state.products.length) return;
     const [item] = state.products.splice(idx, 1);
     state.products.splice(targetIdx, 0, item);
     saveState(true);
@@ -1130,24 +1026,19 @@
   }
 
   function reorderProductsByDrag(sourceId, targetId, placeAfter = false) {
-    if (prodSortState.key) return;
-    if (!sourceId || !targetId || sourceId === targetId) return;
+    if (prodSortState.key || !sourceId || !targetId || sourceId === targetId) return;
     const fromIdx = state.products.findIndex(p => p.id === sourceId);
-    const toIdx = state.products.findIndex(p => p.id === targetId);
-    if (fromIdx === -1 || toIdx === -1) return;
-
+    if (fromIdx === -1) return;
     const [moved] = state.products.splice(fromIdx, 1);
     let insertIdx = state.products.findIndex(p => p.id === targetId);
     if (placeAfter) insertIdx += 1;
-
     state.products.splice(insertIdx, 0, moved);
     saveState(true);
     renderAll();
   }
 
   function deleteProduct(prodId) {
-    const hasTx = state.transactions.some(t => t.productId === prodId);
-    if (hasTx) {
+    if (state.transactions.some(t => t.productId === prodId)) {
       alert('此商品已有出入庫紀錄，請先刪除相關異動紀錄後再刪除商品。');
       return;
     }
@@ -1163,22 +1054,9 @@
     state.transactions.forEach(tx => {
       const qty = Number(tx.qty) || 0;
       const key = `${tx.productId}__${tx.location}`;
-      if (!map[key]) {
-        map[key] = {
-          productId: tx.productId,
-          location: tx.location,
-          totalIn: 0,
-          totalOut: 0,
-          remaining: 0
-        };
-      }
-      if (tx.type === 'IN') {
-        map[key].totalIn += qty;
-        map[key].remaining += qty;
-      } else {
-        map[key].totalOut += qty;
-        map[key].remaining -= qty;
-      }
+      if (!map[key]) map[key] = { productId: tx.productId, location: tx.location, totalIn: 0, totalOut: 0, remaining: 0 };
+      if (tx.type === 'IN') { map[key].totalIn += qty; map[key].remaining += qty; }
+      else { map[key].totalOut += qty; map[key].remaining -= qty; }
     });
     return Object.values(map);
   }
@@ -1189,17 +1067,12 @@
   }
 
   function getCurrentLocationValue() {
-    const type = document.getElementById('txType').value;
-    if (type === 'OUT') {
-      return document.getElementById('txLocationSelect').value.trim();
-    }
-    return document.getElementById('txLocationInput').value.trim();
+    return document.getElementById('txType').value === 'OUT'
+      ? document.getElementById('txLocationSelect').value.trim()
+      : document.getElementById('txLocationInput').value.trim();
   }
 
-  function onTxTypeChange() {
-    toggleLocationControlByType();
-    syncTxFormOptions();
-  }
+  function onTxTypeChange() { toggleLocationControlByType(); syncTxFormOptions(); }
 
   function toggleLocationControlByType() {
     const type = document.getElementById('txType').value;
@@ -1207,44 +1080,30 @@
     const locSelect = document.getElementById('txLocationSelect');
     const locLabel = document.getElementById('txLocationLabel');
     const outPanel = document.getElementById('outLocationStockPanel');
-
     if (type === 'OUT') {
-      locInput.style.display = 'none';
-      locInput.required = false;
-      locSelect.style.display = 'block';
-      locSelect.required = true;
+      locInput.style.display = 'none'; locInput.required = false;
+      locSelect.style.display = 'block'; locSelect.required = true;
       locLabel.innerHTML = '6. 存放位置（含各位置庫存） <span class="req">*</span>';
       outPanel.classList.add('active');
     } else {
-      locSelect.style.display = 'none';
-      locSelect.required = false;
-      locInput.style.display = 'block';
-      locInput.required = true;
+      locSelect.style.display = 'none'; locSelect.required = false;
+      locInput.style.display = 'block'; locInput.required = true;
       locLabel.innerHTML = '6. 存放位置 <span class="req">*</span>';
       outPanel.classList.remove('active');
     }
   }
 
   function clearTxFormFields() {
-    const txTypeEl = document.getElementById('txType');
-    const catSelect = document.getElementById('txCategorySelect');
-    const nameSelect = document.getElementById('txNameSelect');
-    const locInput = document.getElementById('txLocationInput');
-    const locSelect = document.getElementById('txLocationSelect');
-    const qtyInput = document.getElementById('txQty');
-    const noteInput = document.getElementById('txActionNote');
-
-    txTypeEl.value = 'IN';
+    document.getElementById('txType').value = 'IN';
     toggleLocationControlByType();
-
-    if (catSelect) catSelect.value = '';
-    if (nameSelect) nameSelect.innerHTML = '<option value="">-- 請先選擇類別 --</option>';
+    document.getElementById('txCategorySelect').value = '';
+    document.getElementById('txNameSelect').innerHTML = '<option value="">-- 請先選擇類別 --</option>';
     document.getElementById('txSpecAuto').value = '';
     document.getElementById('txNoteAuto').value = '';
-    if (locInput) locInput.value = '';
-    if (locSelect) locSelect.innerHTML = '<option value="">-- 請先選擇商品 --</option>';
-    if (qtyInput) qtyInput.value = '';
-    if (noteInput) noteInput.value = '';
+    document.getElementById('txLocationInput').value = '';
+    document.getElementById('txLocationSelect').innerHTML = '<option value="">-- 請先選擇商品 --</option>';
+    document.getElementById('txQty').value = '';
+    applyUserNoteDefault(true);
     renderOutLocationBreakdown(null, []);
   }
 
@@ -1263,20 +1122,11 @@
 
     const categories = [...new Set(candidateProducts.map(p => p.category))];
     catSelect.innerHTML = '';
-
     const defaultCatOpt = document.createElement('option');
     defaultCatOpt.value = '';
-    defaultCatOpt.textContent = categories.length === 0
-      ? (type === 'OUT' ? '-- 目前無可出庫之商品 --' : '-- 無可用類別 --')
-      : '-- 請選擇類別 --';
+    defaultCatOpt.textContent = categories.length === 0 ? (type === 'OUT' ? '-- 目前無可出庫之商品 --' : '-- 無可用類別 --') : '-- 請選擇類別 --';
     catSelect.appendChild(defaultCatOpt);
-
-    categories.forEach(cat => {
-      const opt = document.createElement('option');
-      opt.value = cat;
-      opt.textContent = cat;
-      catSelect.appendChild(opt);
-    });
+    categories.forEach(cat => { const opt = document.createElement('option'); opt.value = cat; opt.textContent = cat; catSelect.appendChild(opt); });
 
     if (resetEmpty) {
       catSelect.value = '';
@@ -1288,25 +1138,18 @@
       return;
     }
 
-    if (preserveCategory && categories.includes(preserveCategory)) {
-      catSelect.value = preserveCategory;
-    } else if (categories.length > 0 && !catSelect.value) {
-      catSelect.value = categories[0];
-    }
-
+    if (preserveCategory && categories.includes(preserveCategory)) catSelect.value = preserveCategory;
+    else if (categories.length > 0 && !catSelect.value) catSelect.value = categories[0];
     populateNameSelect(preserveProductId);
   }
 
-  function onCategoryChange() {
-    populateNameSelect();
-  }
+  function onCategoryChange() { populateNameSelect(); }
 
   function populateNameSelect(preserveProductId = '') {
     const type = document.getElementById('txType').value;
     const selectedCat = document.getElementById('txCategorySelect').value;
     const nameSelect = document.getElementById('txNameSelect');
     const stocks = calculateStockMap();
-
     nameSelect.innerHTML = '';
 
     if (!selectedCat) {
@@ -1319,11 +1162,7 @@
     }
 
     let filtered = state.products.filter(p => p.category === selectedCat);
-    if (type === 'OUT') {
-      filtered = filtered.filter(p =>
-        stocks.some(s => s.productId === p.id && s.remaining > 0)
-      );
-    }
+    if (type === 'OUT') filtered = filtered.filter(p => stocks.some(s => s.productId === p.id && s.remaining > 0));
 
     if (filtered.length === 0) {
       nameSelect.innerHTML = '<option value="">-- 此類別無可用商品 --</option>';
@@ -1339,19 +1178,13 @@
       opt.value = p.id;
       const prodLocStocks = stocks.filter(s => s.productId === p.id && s.remaining > 0);
       const totalRem = prodLocStocks.reduce((sum, s) => sum + s.remaining, 0);
-      if (type === 'OUT') {
-        const locSummary = prodLocStocks.map(s => `${s.location}:${s.remaining}`).join(', ');
-        opt.textContent = `${p.name}（總庫存 ${totalRem}｜${locSummary}）`;
-      } else {
-        opt.textContent = p.name;
-      }
+      opt.textContent = type === 'OUT'
+        ? `${p.name}（總庫存 ${totalRem}｜${prodLocStocks.map(s => `${s.location}:${s.remaining}`).join(', ')}）`
+        : p.name;
       nameSelect.appendChild(opt);
     });
 
-    if (preserveProductId && filtered.some(p => p.id === preserveProductId)) {
-      nameSelect.value = preserveProductId;
-    }
-
+    if (preserveProductId && filtered.some(p => p.id === preserveProductId)) nameSelect.value = preserveProductId;
     onNameChange();
   }
 
@@ -1368,9 +1201,8 @@
     document.getElementById('txNoteAuto').value = prod.note || '-';
     updateLocationSuggestions(prod.id);
 
-    const type = document.getElementById('txType').value;
-    const prodStocks = calculateStockMap().filter(s => s.productId === prod.id && s.remaining > 0);
-    if (type === 'OUT') {
+    if (document.getElementById('txType').value === 'OUT') {
+      const prodStocks = calculateStockMap().filter(s => s.productId === prod.id && s.remaining > 0);
       populateOutLocationSelect(prodStocks);
       renderOutLocationBreakdown(prod, prodStocks);
     }
@@ -1379,16 +1211,8 @@
   function populateOutLocationSelect(prodStocks) {
     const locSelect = document.getElementById('txLocationSelect');
     locSelect.innerHTML = '';
-    if (!prodStocks || prodStocks.length === 0) {
-      locSelect.innerHTML = '<option value="">-- 無可用存放位置 --</option>';
-      return;
-    }
-    prodStocks.forEach(s => {
-      const opt = document.createElement('option');
-      opt.value = s.location;
-      opt.textContent = `${s.location}（剩餘庫存：${s.remaining}）`;
-      locSelect.appendChild(opt);
-    });
+    if (!prodStocks || prodStocks.length === 0) { locSelect.innerHTML = '<option value="">-- 無可用存放位置 --</option>'; return; }
+    prodStocks.forEach(s => { const opt = document.createElement('option'); opt.value = s.location; opt.textContent = `${s.location}（剩餘庫存：${s.remaining}）`; locSelect.appendChild(opt); });
   }
 
   function renderOutLocationBreakdown(prod, prodStocks) {
@@ -1396,85 +1220,56 @@
     const panel = document.getElementById('outLocationStockPanel');
     const titleEl = document.getElementById('outLocationStockTitle');
     const chipsEl = document.getElementById('outLocationStockChips');
-
-    if (type !== 'OUT') {
-      panel.classList.remove('active');
-      return;
-    }
-
+    if (type !== 'OUT') { panel.classList.remove('active'); return; }
     panel.classList.add('active');
     chipsEl.innerHTML = '';
-
-    if (!prod || !prodStocks || prodStocks.length === 0) {
-      titleEl.textContent = '目前無可出庫之存放位置與庫存。';
-      return;
-    }
-
+    if (!prod || !prodStocks || prodStocks.length === 0) { titleEl.textContent = '目前無可出庫之存放位置與庫存。'; return; }
     const totalRem = prodStocks.reduce((sum, s) => sum + s.remaining, 0);
     titleEl.textContent = `「${prod.name}」各存放位置庫存（合計剩餘 ${totalRem}，點擊位置可快速選擇）：`;
-
     const currentLoc = document.getElementById('txLocationSelect').value;
-
     prodStocks.forEach(s => {
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'loc-chip' + (s.location === currentLoc ? ' selected' : '');
       chip.textContent = `${s.location}：剩餘 ${s.remaining}`;
-      chip.onclick = () => {
-        document.getElementById('txLocationSelect').value = s.location;
-        onOutLocationSelectChange();
-      };
+      chip.onclick = () => { document.getElementById('txLocationSelect').value = s.location; onOutLocationSelectChange(); };
       chipsEl.appendChild(chip);
     });
   }
 
   function onOutLocationSelectChange() {
     const prod = getSelectedProduct();
-    const prodStocks = prod
-      ? calculateStockMap().filter(s => s.productId === prod.id && s.remaining > 0)
-      : [];
+    const prodStocks = prod ? calculateStockMap().filter(s => s.productId === prod.id && s.remaining > 0) : [];
     renderOutLocationBreakdown(prod, prodStocks);
   }
 
   function updateLocationSuggestions(prodId) {
     const datalist = document.getElementById('locationSuggestions');
     datalist.innerHTML = '';
-    const stocks = calculateStockMap().filter(s => s.productId === prodId);
-    const locs = [...new Set(stocks.map(s => s.location))];
-    locs.forEach(loc => {
-      const opt = document.createElement('option');
-      opt.value = loc;
-      datalist.appendChild(opt);
-    });
+    const locs = [...new Set(calculateStockMap().filter(s => s.productId === prodId).map(s => s.location))];
+    locs.forEach(loc => { const opt = document.createElement('option'); opt.value = loc; datalist.appendChild(opt); });
   }
 
   function recordTransaction(e) {
     e.preventDefault();
     if (isSubmittingTx) return;
+    const session = getAuthSession();
+    if (!session) { logout(); return; }
 
-    const submitBtn = document.getElementById('btnSubmitTx') || e.target.querySelector('button[type="submit"]');
+    const submitBtn = document.getElementById('btnSubmitTx');
     const type = document.getElementById('txType').value;
     const prod = getSelectedProduct();
     const location = getCurrentLocationValue();
     const qty = parseInt(document.getElementById('txQty').value, 10);
-    const actionNote = document.getElementById('txActionNote').value.trim();
+    const rawNote = document.getElementById('txActionNote').value.trim();
+    const actionNote = rawNote || session.username;
 
-    if (!prod) {
-      showMsg('txMsg', '請先選擇類別與商品名稱。', true);
-      return;
-    }
-    if (!location) {
-      showMsg('txMsg', '請選擇或輸入存放位置。', true);
-      return;
-    }
-    if (isNaN(qty) || qty <= 0) {
-      showMsg('txMsg', '數量必須大於 0。', true);
-      return;
-    }
+    if (!prod) { showMsg('txMsg', '請先選擇類別與商品名稱。', true); return; }
+    if (!location) { showMsg('txMsg', '請選擇或輸入存放位置。', true); return; }
+    if (isNaN(qty) || qty <= 0) { showMsg('txMsg', '數量必須大於 0。', true); return; }
 
     if (type === 'OUT') {
-      const stocks = calculateStockMap();
-      const current = stocks.find(s => s.productId === prod.id && s.location === location);
+      const current = calculateStockMap().find(s => s.productId === prod.id && s.location === location);
       if (!current || current.remaining < qty) {
         showMsg('txMsg', `庫存不足！商品「${prod.name}」在位置「${location}」剩餘 ${current ? current.remaining : 0}。`, true);
         return;
@@ -1482,16 +1277,11 @@
     }
 
     isSubmittingTx = true;
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.textContent = '處理中...';
-    }
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '處理中...'; }
 
     try {
       const now = new Date();
       const timeStr = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-      const typeText = type === 'IN' ? '入庫' : '出庫';
-
       state.transactions.unshift({
         id: 'T' + Date.now(),
         time: timeStr,
@@ -1499,22 +1289,16 @@
         productId: prod.id,
         location,
         qty,
-        note: actionNote || '-'
+        note: actionNote
       });
-
       saveState(true);
       renderAll('', '', true);
       clearTxFormFields();
-
-      const summary = `${typeText}登記完成！\n商品：${prod.name}${prod.spec ? `（${prod.spec}）` : ''}\n位置：${location}\n數量：${qty}`;
-      showMsg('txMsg', `${typeText}登記完成，已清空欄位避免重複輸入。`);
-      alert(summary);
+      showMsg('txMsg', `${type === 'IN' ? '入庫' : '出庫'}登記完成（備註：${actionNote}）。`);
+      alert(`${type === 'IN' ? '入庫' : '出庫'}登記完成！\n商品：${prod.name}${prod.spec ? `（${prod.spec}）` : ''}\n位置：${location}\n數量：${qty}\n備註：${actionNote}`);
     } finally {
       isSubmittingTx = false;
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = '確認送出並自動結算';
-      }
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '確認送出並自動結算'; }
     }
   }
 
@@ -1532,59 +1316,39 @@
       { id: 'blank', name: '空白袋', elCount: 'warnCount_blank', elList: 'warnList_blank' },
       { id: 'vac', name: '真空袋', elCount: 'warnCount_vac', elList: 'warnList_vac' }
     ];
-
     categoriesInfo.forEach(cat => {
       const countEl = document.getElementById(cat.elCount);
       const listEl = document.getElementById(cat.elList);
       if (!countEl || !listEl) return;
-
       const lowStockItems = state.products
         .filter(p => p.category === cat.name)
-        .map(p => {
-          const total = prodTotalMap[p.id] || 0;
-          return { p, total };
-        })
+        .map(p => ({ p, total: prodTotalMap[p.id] || 0 }))
         .filter(item => item.total < 2)
         .sort((a, b) => a.total - b.total);
-
       countEl.textContent = `${lowStockItems.length} 項`;
       if (lowStockItems.length === 0) {
         countEl.className = 'kpi-badge safe';
         listEl.innerHTML = '<div class="kpi-empty">✅ 無低庫存耗材</div>';
       } else {
         countEl.className = 'kpi-badge';
-        listEl.innerHTML = lowStockItems
-          .map(item => {
-            const specText = item.p.spec ? ` (${item.p.spec})` : '';
-            const qtyClass = item.total === 0 ? 'qty-0' : 'qty-1';
-            return `
-              <div class="kpi-item" title="${escapeAttr(item.p.name)}${escapeAttr(specText)}">
-                <span class="kpi-item-name">⚠️ ${escapeHtml(item.p.name)}${escapeHtml(specText)}</span>
-                <span class="kpi-item-qty ${qtyClass}">${item.total}</span>
-              </div>
-            `;
-          })
-          .join('');
+        listEl.innerHTML = lowStockItems.map(item => {
+          const specText = item.p.spec ? ` (${item.p.spec})` : '';
+          const qtyClass = item.total === 0 ? 'qty-0' : 'qty-1';
+          return `<div class="kpi-item" title="${escapeAttr(item.p.name)}${escapeAttr(specText)}"><span class="kpi-item-name">⚠️ ${escapeHtml(item.p.name)}${escapeHtml(specText)}</span><span class="kpi-item-qty ${qtyClass}">${item.total}</span></div>`;
+        }).join('');
       }
     });
   }
 
   function renderAll(preserveCategory = '', preserveProductId = '', resetTxEmpty = false) {
     const stocks = calculateStockMap();
-
     const prodTotalMap = {};
-    stocks.forEach(s => {
-      prodTotalMap[s.productId] = (prodTotalMap[s.productId] || 0) + s.remaining;
-    });
-
+    stocks.forEach(s => { prodTotalMap[s.productId] = (prodTotalMap[s.productId] || 0) + s.remaining; });
     updateLowStockWarningCards(stocks, prodTotalMap);
 
-    // --- 1. 商品資料庫一覽 ---
     updateSortHeaders('prod', prodSortState.key, prodSortState.dir);
     const resetProdBtn = document.getElementById('btnResetProdSort');
-    if (resetProdBtn) {
-      resetProdBtn.style.display = prodSortState.key ? 'inline-block' : 'none';
-    }
+    if (resetProdBtn) resetProdBtn.style.display = prodSortState.key ? 'inline-block' : 'none';
 
     const prodKeyword = document.getElementById('searchProd').value.toLowerCase();
     const prodTbody = document.getElementById('productTableBody');
@@ -1598,21 +1362,17 @@
     );
 
     if (prodSortState.key) {
-      const k = prodSortState.key;
-      const d = prodSortState.dir;
-      filteredProducts = [...filteredProducts].sort((a, b) => {
-        const valA = k === 'totalStock' ? (prodTotalMap[a.id] || 0) : (a[k] || '');
-        const valB = k === 'totalStock' ? (prodTotalMap[b.id] || 0) : (b[k] || '');
-        return compareValues(valA, valB, d);
-      });
+      const k = prodSortState.key, d = prodSortState.dir;
+      filteredProducts = [...filteredProducts].sort((a, b) => compareValues(
+        k === 'totalStock' ? (prodTotalMap[a.id] || 0) : (a[k] || ''),
+        k === 'totalStock' ? (prodTotalMap[b.id] || 0) : (b[k] || ''), d
+      ));
     }
 
     const canReorderDirectly = prodKeyword === '' && !prodSortState.key;
-
-    filteredProducts.forEach((p) => {
+    filteredProducts.forEach(p => {
       const globalIdx = state.products.findIndex(item => item.id === p.id);
       const prodTotal = prodTotalMap[p.id] || 0;
-
       const isEditing = editingProductId === p.id;
       const tr = document.createElement('tr');
       tr.className = 'draggable-row';
@@ -1620,62 +1380,31 @@
 
       if (canReorderDirectly && !isEditing) {
         tr.draggable = true;
-        tr.addEventListener('dragstart', (e) => {
-          draggedProdId = p.id;
-          tr.classList.add('dragging');
-          e.dataTransfer.effectAllowed = 'move';
-          e.dataTransfer.setData('text/plain', p.id);
-        });
-        tr.addEventListener('dragend', () => {
-          draggedProdId = null;
-          tr.classList.remove('dragging');
-          document.querySelectorAll('tr.drag-over').forEach(el => el.classList.remove('drag-over'));
-        });
-        tr.addEventListener('dragover', (e) => {
-          e.preventDefault();
-          e.dataTransfer.dropEffect = 'move';
-          if (draggedProdId && draggedProdId !== p.id) {
-            tr.classList.add('drag-over');
-          }
-        });
-        tr.addEventListener('dragleave', () => {
-          tr.classList.remove('drag-over');
-        });
-        tr.addEventListener('drop', (e) => {
-          e.preventDefault();
-          tr.classList.remove('drag-over');
+        tr.addEventListener('dragstart', e => { draggedProdId = p.id; tr.classList.add('dragging'); e.dataTransfer.setData('text/plain', p.id); });
+        tr.addEventListener('dragend', () => { draggedProdId = null; tr.classList.remove('dragging'); document.querySelectorAll('tr.drag-over').forEach(el => el.classList.remove('drag-over')); });
+        tr.addEventListener('dragover', e => { e.preventDefault(); if (draggedProdId && draggedProdId !== p.id) tr.classList.add('drag-over'); });
+        tr.addEventListener('dragleave', () => tr.classList.remove('drag-over'));
+        tr.addEventListener('drop', e => {
+          e.preventDefault(); tr.classList.remove('drag-over');
           const sourceId = draggedProdId || e.dataTransfer.getData('text/plain');
           const rect = tr.getBoundingClientRect();
-          const placeAfter = (e.clientY - rect.top) > rect.height / 2;
-          reorderProductsByDrag(sourceId, p.id, placeAfter);
+          reorderProductsByDrag(sourceId, p.id, (e.clientY - rect.top) > rect.height / 2);
         });
       }
 
       if (isEditing) {
         tr.innerHTML = `
-          <td><span class="drag-handle" title="編輯中">✎</span></td>
+          <td><span class="drag-handle">✎</span></td>
           <td><input type="text" class="inline-input" id="editCat_${p.id}" value="${escapeAttr(p.category)}" required /></td>
           <td><input type="text" class="inline-input" id="editName_${p.id}" value="${escapeAttr(p.name)}" required /></td>
-          <td><input type="text" class="inline-input" id="editSpec_${p.id}" value="${escapeAttr(p.spec || '')}" placeholder="可留空" /></td>
-          <td><input type="text" class="inline-input" id="editNote_${p.id}" value="${escapeAttr(p.note || '')}" placeholder="可留空" /></td>
+          <td><input type="text" class="inline-input" id="editSpec_${p.id}" value="${escapeAttr(p.spec || '')}" /></td>
+          <td><input type="text" class="inline-input" id="editNote_${p.id}" value="${escapeAttr(p.note || '')}" /></td>
           <td><strong>${prodTotal}</strong></td>
-          <td>
-            <div class="action-btns">
-              <button class="btn-save" onclick="saveEditProduct('${p.id}')">儲存</button>
-              <button class="btn-cancel" onclick="cancelEditProduct()">取消</button>
-            </div>
-          </td>
+          <td><div class="action-btns"><button class="btn-save" onclick="saveEditProduct('${p.id}')">儲存</button><button class="btn-cancel" onclick="cancelEditProduct()">取消</button></div></td>
         `;
       } else {
-        const isFirst = globalIdx <= 0;
-        const isLast = globalIdx >= state.products.length - 1;
-        const reorderTitle = prodSortState.key
-          ? '目前為欄位排序中，請先按「恢復自訂順序」'
-          : (prodKeyword ? '清空搜尋後可拖曳排序' : '拖曳調整位置');
         tr.innerHTML = `
-          <td>
-            <span class="drag-handle ${canReorderDirectly ? '' : 'disabled'}" title="${reorderTitle}">⋮⋮</span>
-          </td>
+          <td><span class="drag-handle ${canReorderDirectly ? '' : 'disabled'}">⋮⋮</span></td>
           <td><span class="badge badge-cat">${escapeHtml(p.category)}</span></td>
           <td><strong>${escapeHtml(p.name)}</strong></td>
           <td>${escapeHtml(p.spec || '-')}</td>
@@ -1683,59 +1412,36 @@
           <td><strong>${prodTotal}</strong></td>
           <td>
             <div class="action-btns">
-              <button class="btn-order" title="上移" onclick="moveProduct('${p.id}', -1)" ${!canReorderDirectly || isFirst ? 'disabled' : ''}>↑</button>
-              <button class="btn-order" title="下移" onclick="moveProduct('${p.id}', 1)" ${!canReorderDirectly || isLast ? 'disabled' : ''}>↓</button>
+              <button class="btn-order" onclick="moveProduct('${p.id}', -1)" ${!canReorderDirectly || globalIdx <= 0 ? 'disabled' : ''}>↑</button>
+              <button class="btn-order" onclick="moveProduct('${p.id}', 1)" ${!canReorderDirectly || globalIdx >= state.products.length - 1 ? 'disabled' : ''}>↓</button>
               <button class="btn-edit" onclick="startEditProduct('${p.id}')">修改</button>
               <button class="btn-del" onclick="deleteProduct('${p.id}')">刪除</button>
             </div>
           </td>
         `;
       }
-
       prodTbody.appendChild(tr);
     });
 
-    // --- 2. 即時庫存總表 ---
     updateSortHeaders('stock', stockSortState.key, stockSortState.dir);
     const resetStockBtn = document.getElementById('btnResetStockSort');
-    if (resetStockBtn) {
-      const isDefaultStockSort = stockSortState.key === 'location' && stockSortState.dir === 'asc';
-      resetStockBtn.style.display = isDefaultStockSort ? 'none' : 'inline-block';
-    }
+    if (resetStockBtn) resetStockBtn.style.display = (stockSortState.key === 'location' && stockSortState.dir === 'asc') ? 'none' : 'inline-block';
 
     const stockKeyword = document.getElementById('searchStock').value.toLowerCase();
     const statusFilter = document.getElementById('filterStockStatus').value;
     const stockTbody = document.getElementById('stockTableBody');
     stockTbody.innerHTML = '';
 
-    let enrichedStocks = stocks
-      .map(s => {
-        const prod = state.products.find(p => p.id === s.productId);
-        if (!prod) return null;
-        return {
-          ...s,
-          category: prod.category || '',
-          name: prod.name || '',
-          spec: prod.spec || '',
-          note: prod.note || ''
-        };
-      })
-      .filter(Boolean)
-      .filter(item => {
-        if (statusFilter === 'ZERO' && item.remaining > 0) return false;
-        return (
-          item.category.toLowerCase().includes(stockKeyword) ||
-          item.name.toLowerCase().includes(stockKeyword) ||
-          item.spec.toLowerCase().includes(stockKeyword) ||
-          (item.location || '').toLowerCase().includes(stockKeyword)
-        );
-      });
+    let enrichedStocks = stocks.map(s => {
+      const prod = state.products.find(p => p.id === s.productId);
+      if (!prod) return null;
+      return { ...s, category: prod.category || '', name: prod.name || '', spec: prod.spec || '', note: prod.note || '' };
+    }).filter(Boolean).filter(item => {
+      if (statusFilter === 'ZERO' && item.remaining > 0) return false;
+      return item.category.toLowerCase().includes(stockKeyword) || item.name.toLowerCase().includes(stockKeyword) || item.spec.toLowerCase().includes(stockKeyword) || (item.location || '').toLowerCase().includes(stockKeyword);
+    });
 
-    if (stockSortState.key) {
-      const k = stockSortState.key;
-      const d = stockSortState.dir;
-      enrichedStocks.sort((a, b) => compareValues(a[k], b[k], d));
-    }
+    if (stockSortState.key) enrichedStocks.sort((a, b) => compareValues(a[stockSortState.key], b[stockSortState.key], stockSortState.dir));
 
     enrichedStocks.forEach(item => {
       const tr = document.createElement('tr');
@@ -1752,20 +1458,14 @@
       stockTbody.appendChild(tr);
     });
 
-    // --- 3. 出入庫異動明細 ---
     const txTbody = document.getElementById('txTableBody');
     const txNoteEl = document.getElementById('txHiddenCountNote');
     txTbody.innerHTML = '';
-
     const { latestList, hiddenCount } = getLatestTransactionsPerItem(state.transactions);
-    if (txNoteEl) {
-      txNoteEl.textContent = hiddenCount > 0 ? `（已隱藏 ${hiddenCount} 筆較舊重複品項紀錄）` : '';
-    }
+    if (txNoteEl) txNoteEl.textContent = hiddenCount > 0 ? `（已隱藏 ${hiddenCount} 筆較舊重複品項紀錄）` : '';
 
     latestList.forEach(tx => {
-      const prod = state.products.find(p => p.id === tx.productId) || {
-        category: '已刪除', name: '未知商品', spec: '-'
-      };
+      const prod = state.products.find(p => p.id === tx.productId) || { category: '已刪除', name: '未知商品', spec: '-' };
       const isIn = tx.type === 'IN';
       const tr = document.createElement('tr');
       tr.innerHTML = `
@@ -1783,27 +1483,18 @@
     });
 
     syncTxFormOptions(preserveCategory, preserveProductId, resetTxEmpty);
+    applyUserNoteDefault(false);
   }
 
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function escapeAttr(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/"/g, '&quot;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-  }
+  function escapeHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function escapeAttr(str) { return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
   function exportJSON() {
-    const dataStr = JSON.stringify(state, null, 2);
-    const blob = new Blob([dataStr], { type: 'application/json' });
+    if (!isAdmin()) {
+      alert('只有管理者可以匯出備份 JSON。');
+      return;
+    }
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -1812,55 +1503,47 @@
     URL.revokeObjectURL(url);
   }
 
+  function triggerImportJSON() {
+    if (!isAdmin()) {
+      alert('只有管理者可以匯入 JSON。');
+      return;
+    }
+    document.getElementById('importFile').click();
+  }
+
   function importJSON(event) {
+    if (!isAdmin()) {
+      alert('只有管理者可以匯入 JSON。');
+      event.target.value = '';
+      return;
+    }
     const file = event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = function(e) {
+    reader.onload = e => {
       try {
         const imported = JSON.parse(e.target.result);
         if (Array.isArray(imported.products) && Array.isArray(imported.transactions)) {
-          state = imported;
-          editingProductId = null;
-          saveState(true);
-          renderAll();
-          alert('匯入成功！');
-        } else {
-          alert('JSON 格式不符，請確認檔案來源。');
-        }
-      } catch (err) {
-        alert('解析 JSON 失敗：' + err.message);
-      }
+          state = imported; editingProductId = null; saveState(true); renderAll(); alert('匯入成功！');
+        } else alert('JSON 格式不符，請確認檔案來源。');
+      } catch (err) { alert('解析 JSON 失敗：' + err.message); }
     };
     reader.readAsText(file);
     event.target.value = '';
   }
 
   function loadSampleData() {
-    if (state.products.length > 0 && !confirm('載入範例資料將會覆蓋目前的資料，確定繼續嗎？')) {
+    if (!isAdmin()) {
+      alert('只有管理者可以載入範例資料。');
       return;
     }
+    if (state.products.length > 0 && !confirm('載入範例資料將會覆蓋目前的資料，確定繼續嗎？')) return;
     state = {
       products: [
-        { id: 'P1', category: '都市農場', name: '履歷青蔥(機器包)', spec: '200g', note: '4717048 830518' },
-        { id: 'P2', category: '都市農場', name: '青花菜', spec: '220/g', note: '4717048 831089' },
-        { id: 'P3', category: '都市農場', name: '青蔥', spec: '200g', note: '4717048 830518' },
-        { id: 'P4', category: '都市農場', name: '茄子', spec: '400g', note: '4717048 832697' },
-        { id: 'P5', category: 'MW', name: '省產茄子', spec: '400g', note: '2314 7874' },
-        { id: 'P6', category: 'MW', name: '自動包', spec: '32*65', note: '無品名' },
-        { id: 'P7', category: '空白袋', name: '23*34', spec: '-', note: '-' },
-        { id: 'P8', category: '空白袋', name: '牛蒡', spec: '9*90', note: '-' },
-        { id: 'P9', category: '空白袋', name: '10斤', spec: '-', note: '-' },
-        { id: 'P10', category: '真空袋', name: '26*36', spec: '-', note: '真空機用' }
+        { id: 'P1', category: '都市農場', name: '履歷青蔥(機器包)', spec: '200g', note: '4717048 830518' }
       ],
       transactions: [
-        { id: 'T1', time: '2026/12/18 10:00', type: 'IN', productId: 'P1', location: 'A3', qty: 6, note: '進貨' },
-        { id: 'T2', time: '2026/12/18 09:55', type: 'IN', productId: 'P2', location: 'E2', qty: 1, note: '進貨' },
-        { id: 'T3', time: '2026/12/18 09:50', type: 'IN', productId: 'P4', location: 'E2', qty: 1, note: '進貨' },
-        { id: 'T4', time: '2026/12/18 09:45', type: 'IN', productId: 'P5', location: 'A3', qty: 3, note: '進貨' },
-        { id: 'T5', time: '2026/12/18 09:40', type: 'IN', productId: 'P6', location: 'A2', qty: 1, note: '進貨' },
-        { id: 'T6', time: '2026/12/18 09:35', type: 'IN', productId: 'P7', location: 'D2', qty: 1, note: '進貨' },
-        { id: 'T7', time: '2026/12/18 09:30', type: 'IN', productId: 'P8', location: 'C2', qty: 1, note: '進貨' }
+        { id: 'T1', time: '2026/12/18 10:00', type: 'IN', productId: 'P1', location: 'A3', qty: 6, note: 'holisi' }
       ]
     };
     editingProductId = null;
