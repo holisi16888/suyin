@@ -861,10 +861,41 @@
     }
   }
 
+  function formatTxDateTime(timeStr) {
+    if (!timeStr) return '-';
+    const raw = String(timeStr).trim();
+
+    // 已是本地西曆 YYYY/MM/DD HH:mm 或 YYYY-MM-DD HH:mm（可帶秒）
+    const localMatch = raw.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\s+(\d{1,2}):(\d{2})(?::\d{2})?$/);
+    if (localMatch) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${localMatch[1]}-${pad(localMatch[2])}-${pad(localMatch[3])} ${pad(localMatch[4])}:${pad(localMatch[5])}`;
+    }
+
+    // ISO / UTC 時間字串轉為瀏覽器本地時區（UTC+8）
+    const d = new Date(raw.replace(/\//g, '-'));
+    if (Number.isNaN(d.getTime())) return raw;
+
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
   function parseTxTimestamp(timeStr) {
     if (!timeStr) return 0;
-    const cleaned = String(timeStr).trim().replace(/\//g, '-');
-    const ts = Date.parse(cleaned);
+    const raw = String(timeStr).trim();
+    const localMatch = raw.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+    if (localMatch) {
+      const d = new Date(
+        Number(localMatch[1]),
+        Number(localMatch[2]) - 1,
+        Number(localMatch[3]),
+        Number(localMatch[4]),
+        Number(localMatch[5]),
+        Number(localMatch[6] || 0)
+      );
+      return Number.isNaN(d.getTime()) ? 0 : d.getTime();
+    }
+    const ts = Date.parse(raw.replace(/\//g, '-'));
     return Number.isNaN(ts) ? 0 : ts;
   }
 
@@ -1389,7 +1420,7 @@
 
     try {
       const now = new Date();
-      const timeStr = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      const timeStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
       state.transactions.unshift({
         id: 'T' + Date.now(),
         time: timeStr,
@@ -1586,7 +1617,7 @@
         : `<span class="perm-locked">僅限管理者</span>`;
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td>${escapeHtml(tx.time)}</td>
+        <td style="white-space: nowrap;">${escapeHtml(formatTxDateTime(tx.time))}</td>
         <td><span class="badge ${isIn ? 'badge-in' : 'badge-out'}">${isIn ? '入庫' : '出庫'}</span></td>
         <td>${escapeHtml(prod.category)}</td>
         <td><strong>${escapeHtml(prod.name)}</strong></td>
@@ -1650,7 +1681,7 @@
         { id: 'P1', category: '都市農場', name: '履歷青蔥(機器包)', spec: '200g', note: '4717048 830518' }
       ],
       transactions: [
-        { id: 'T1', time: '2026/12/18 10:00', type: 'IN', productId: 'P1', location: 'A3', qty: 6, note: 'holisi' }
+        { id: 'T1', time: '2026-12-18 10:00', type: 'IN', productId: 'P1', location: 'A3', qty: 6, note: 'holisi' }
       ]
     };
     editingProductId = null;
