@@ -241,6 +241,8 @@
     .badge-out { background: #fef3c7; color: #b45309; }
     .badge-cat { background: #e2e8f0; color: #334155; }
 
+    .perm-locked { font-size: 0.78rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+
     .action-btns { display: flex; gap: 6px; flex-wrap: nowrap; align-items: center; }
     .btn-order {
       background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;
@@ -443,7 +445,7 @@
     <!-- 已建立商品資料庫清單 -->
     <div class="card">
       <div class="table-header">
-        <h2>📋 商品資料庫一覽（可點擊表頭排序；自訂順序時可拖曳或使用上下箭頭）</h2>
+        <h2>📋 商品資料庫一覽（可點擊表頭排序；管理者自訂順序時可拖曳或使用上下箭頭）</h2>
         <div class="filter-bar">
           <button type="button" id="btnResetProdSort" class="btn-reset-sort" style="display:none" onclick="resetProductSort()">↺ 恢復自訂順序</button>
           <input type="text" id="searchProd" placeholder="搜尋類別、名稱、規格..." oninput="renderAll()" />
@@ -586,11 +588,22 @@
     return role === '管理員' || role === '管理者' || role === 'admin';
   }
 
+  function requireAdmin(actionName = '執行此操作') {
+    if (!isAdmin()) {
+      alert(`僅限管理者可${actionName}，目前登入帳號無權限。`);
+      return false;
+    }
+    return true;
+  }
+
   function applyRolePermissionsUI() {
     const admin = isAdmin();
     document.querySelectorAll('.admin-only-io').forEach(btn => {
       btn.style.display = admin ? 'inline-block' : 'none';
     });
+    if (!admin && editingProductId !== null) {
+      editingProductId = null;
+    }
   }
 
   function applyUserNoteDefault(force = false) {
@@ -692,6 +705,7 @@
       try { await postToGas(cloudUrl, { action: 'logout', token: session.token }); } catch (e) {}
     }
     try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+    editingProductId = null;
     hasBootedOnce = false;
     closeCloudUrlModal();
     applyAuthUI();
@@ -995,10 +1009,20 @@
     renderAll();
   }
 
-  function startEditProduct(prodId) { editingProductId = prodId; renderAll(); }
+  function startEditProduct(prodId) {
+    if (!requireAdmin('修改商品')) return;
+    editingProductId = prodId;
+    renderAll();
+  }
+
   function cancelEditProduct() { editingProductId = null; renderAll(); }
 
   function saveEditProduct(prodId) {
+    if (!requireAdmin('儲存商品修改')) {
+      editingProductId = null;
+      renderAll();
+      return;
+    }
     const category = document.getElementById(`editCat_${prodId}`).value.trim();
     const name = document.getElementById(`editName_${prodId}`).value.trim();
     const spec = document.getElementById(`editSpec_${prodId}`).value.trim();
@@ -1015,6 +1039,7 @@
   }
 
   function moveProduct(prodId, direction) {
+    if (!requireAdmin('調整商品排序')) return;
     if (prodSortState.key) return;
     const idx = state.products.findIndex(p => p.id === prodId);
     const targetIdx = idx + direction;
@@ -1026,6 +1051,7 @@
   }
 
   function reorderProductsByDrag(sourceId, targetId, placeAfter = false) {
+    if (!requireAdmin('拖曳排序商品')) return;
     if (prodSortState.key || !sourceId || !targetId || sourceId === targetId) return;
     const fromIdx = state.products.findIndex(p => p.id === sourceId);
     if (fromIdx === -1) return;
@@ -1038,6 +1064,7 @@
   }
 
   function deleteProduct(prodId) {
+    if (!requireAdmin('刪除商品')) return;
     if (state.transactions.some(t => t.productId === prodId)) {
       alert('此商品已有出入庫紀錄，請先刪除相關異動紀錄後再刪除商品。');
       return;
@@ -1303,6 +1330,7 @@
   }
 
   function deleteTransaction(txId) {
+    if (!requireAdmin('刪除異動紀錄')) return;
     if (!confirm('確定要刪除此筆異動紀錄嗎？系統將自動重新計算庫存。')) return;
     state.transactions = state.transactions.filter(t => t.id !== txId);
     saveState(true);
@@ -1341,6 +1369,9 @@
   }
 
   function renderAll(preserveCategory = '', preserveProductId = '', resetTxEmpty = false) {
+    const admin = isAdmin();
+    if (!admin && editingProductId !== null) editingProductId = null;
+
     const stocks = calculateStockMap();
     const prodTotalMap = {};
     stocks.forEach(s => { prodTotalMap[s.productId] = (prodTotalMap[s.productId] || 0) + s.remaining; });
@@ -1369,11 +1400,11 @@
       ));
     }
 
-    const canReorderDirectly = prodKeyword === '' && !prodSortState.key;
+    const canReorderDirectly = admin && prodKeyword === '' && !prodSortState.key;
     filteredProducts.forEach(p => {
       const globalIdx = state.products.findIndex(item => item.id === p.id);
       const prodTotal = prodTotalMap[p.id] || 0;
-      const isEditing = editingProductId === p.id;
+      const isEditing = admin && editingProductId === p.id;
       const tr = document.createElement('tr');
       tr.className = 'draggable-row';
       tr.dataset.id = p.id;
@@ -1403,6 +1434,15 @@
           <td><div class="action-btns"><button class="btn-save" onclick="saveEditProduct('${p.id}')">儲存</button><button class="btn-cancel" onclick="cancelEditProduct()">取消</button></div></td>
         `;
       } else {
+        const actionsHtml = admin
+          ? `<div class="action-btns">
+               <button class="btn-order" onclick="moveProduct('${p.id}', -1)" ${!canReorderDirectly || globalIdx <= 0 ? 'disabled' : ''}>↑</button>
+               <button class="btn-order" onclick="moveProduct('${p.id}', 1)" ${!canReorderDirectly || globalIdx >= state.products.length - 1 ? 'disabled' : ''}>↓</button>
+               <button class="btn-edit" onclick="startEditProduct('${p.id}')">修改</button>
+               <button class="btn-del" onclick="deleteProduct('${p.id}')">刪除</button>
+             </div>`
+          : `<span class="perm-locked">僅限管理者</span>`;
+
         tr.innerHTML = `
           <td><span class="drag-handle ${canReorderDirectly ? '' : 'disabled'}">⋮⋮</span></td>
           <td><span class="badge badge-cat">${escapeHtml(p.category)}</span></td>
@@ -1410,14 +1450,7 @@
           <td>${escapeHtml(p.spec || '-')}</td>
           <td>${escapeHtml(p.note || '-')}</td>
           <td><strong>${prodTotal}</strong></td>
-          <td>
-            <div class="action-btns">
-              <button class="btn-order" onclick="moveProduct('${p.id}', -1)" ${!canReorderDirectly || globalIdx <= 0 ? 'disabled' : ''}>↑</button>
-              <button class="btn-order" onclick="moveProduct('${p.id}', 1)" ${!canReorderDirectly || globalIdx >= state.products.length - 1 ? 'disabled' : ''}>↓</button>
-              <button class="btn-edit" onclick="startEditProduct('${p.id}')">修改</button>
-              <button class="btn-del" onclick="deleteProduct('${p.id}')">刪除</button>
-            </div>
-          </td>
+          <td>${actionsHtml}</td>
         `;
       }
       prodTbody.appendChild(tr);
@@ -1467,6 +1500,9 @@
     latestList.forEach(tx => {
       const prod = state.products.find(p => p.id === tx.productId) || { category: '已刪除', name: '未知商品', spec: '-' };
       const isIn = tx.type === 'IN';
+      const txActionHtml = admin
+        ? `<button class="btn-del" onclick="deleteTransaction('${tx.id}')">刪除</button>`
+        : `<span class="perm-locked">僅限管理者</span>`;
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td>${escapeHtml(tx.time)}</td>
@@ -1477,7 +1513,7 @@
         <td>${escapeHtml(tx.location)}</td>
         <td><strong style="color:${isIn ? 'var(--primary)' : 'var(--danger)'}">${isIn ? '+' : '-'}${tx.qty}</strong></td>
         <td>${escapeHtml(tx.note)}</td>
-        <td><button class="btn-del" onclick="deleteTransaction('${tx.id}')">刪除</button></td>
+        <td>${txActionHtml}</td>
       `;
       txTbody.appendChild(tr);
     });
@@ -1490,10 +1526,7 @@
   function escapeAttr(str) { return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
   function exportJSON() {
-    if (!isAdmin()) {
-      alert('只有管理者可以匯出備份 JSON。');
-      return;
-    }
+    if (!requireAdmin('匯出備份 JSON')) return;
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1504,16 +1537,12 @@
   }
 
   function triggerImportJSON() {
-    if (!isAdmin()) {
-      alert('只有管理者可以匯入 JSON。');
-      return;
-    }
+    if (!requireAdmin('匯入 JSON')) return;
     document.getElementById('importFile').click();
   }
 
   function importJSON(event) {
-    if (!isAdmin()) {
-      alert('只有管理者可以匯入 JSON。');
+    if (!requireAdmin('匯入 JSON')) {
       event.target.value = '';
       return;
     }
@@ -1533,10 +1562,7 @@
   }
 
   function loadSampleData() {
-    if (!isAdmin()) {
-      alert('只有管理者可以載入範例資料。');
-      return;
-    }
+    if (!requireAdmin('載入範例資料')) return;
     if (state.products.length > 0 && !confirm('載入範例資料將會覆蓋目前的資料，確定繼續嗎？')) return;
     state = {
       products: [
